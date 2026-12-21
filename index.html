@@ -395,6 +395,10 @@ footer h2::after { display: none; }
     root.style.setProperty('--my', e.clientY + 'px');
   });
 
+  // preview another highlight colour: ?hot=f2b544
+  const hot = new URLSearchParams(location.search).get('hot');
+  if (hot && /^[0-9a-f]{6}$/i.test(hot)) document.documentElement.style.setProperty('--hot', '#' + hot);
+
   // rotating headline
   const phrases = ['run in production', 'fail safely', 'leave evidence', 'ask a human'];
   const rot = document.getElementById('rot');

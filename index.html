@@ -109,7 +109,7 @@ h1 {
   transition: transform .2s, background .2s, color .2s;
 }
 .btn:hover { transform: translateY(-2px); }
-.btn.primary { background: var(--hot); color: #1c2820; font-weight: 600; }
+.btn.primary { background: var(--hot); color: var(--on-hot, #1c2820); font-weight: 600; }
 .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
 .btn.ghost:hover { border-color: var(--accent); }
 .loc { margin-top: 18px; font-size: 14px; color: var(--muted); }
@@ -161,7 +161,13 @@ p { margin: 0 0 14px; }
 .proj .arrow { transition: transform .3s; color: var(--accent); }
 .proj .card:hover .arrow { transform: translate(4px, -4px); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.lg { display: inline-block; width: 14px; height: 14px; flex: none; background: currentColor; -webkit-mask: var(--u) center / contain no-repeat; mask: var(--u) center / contain no-repeat; }
+.btn .lg { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+.li { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 8px; border-radius: 4px; border: 1.5px solid currentColor; font: 700 11px/1 Arial, sans-serif; vertical-align: -3px; }
+.theme-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 8px; border-radius: 12px; background: rgba(0,0,0,.78); backdrop-filter: blur(6px); }
+.theme-bar a { color: #fff; text-decoration: none; font: 600 13px/1 system-ui, sans-serif; padding: 10px 12px; border-radius: 8px; }
+.theme-bar a[aria-current] { background: #fff; color: #000; }
 
 /* timeline */
 .tl { position: relative; padding-left: 26px; }
@@ -181,8 +187,16 @@ p { margin: 0 0 14px; }
 .track { display: flex; gap: 10px; width: max-content; animation: slide 35s linear infinite; }
 .track.rev { animation-direction: reverse; animation-duration: 45s; margin-top: 10px; }
 .marquee:hover .track { animation-play-state: paused; }
-.pill { white-space: nowrap; padding: 9px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 500; transition: border-color .2s, color .2s; }
+.pill { white-space: nowrap; padding: 12px 14px 9px; min-width: 92px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 12px; font-weight: 500; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 7px; transition: border-color .2s, color .2s; }
+.pill .lg { width: 34px; height: 34px; color: var(--ink); }
+img.lg { background: none; -webkit-mask: none; mask: none; object-fit: contain; }
+.pill img.lg.wide, img.lg.wide { width: 52px; }
+.pill .gl { width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 9px; color: var(--ink); font: 700 12px/1 system-ui, sans-serif; }
 .pill:hover { border-color: var(--accent-2); color: var(--accent); }
+.pill { cursor: pointer; }
+.pill.on { border-color: var(--hot); color: var(--ink); }
+.stack-detail { margin: 16px 0 0; min-height: 4.4em; color: var(--muted); font-size: 15px; max-width: 680px; }
+.stack-detail b { color: var(--hot); font-weight: 600; }
 @keyframes slide { to { transform: translateX(-50%); } }
 
 /* education */
@@ -360,6 +374,7 @@ footer h2::after { display: none; }
       <div class="track" id="t1"></div>
       <div class="track rev" id="t2"></div>
     </div>
+    <p class="stack-detail reveal" id="sd" aria-live="polite">Hover or tap a tool to see what I built with it.</p>
   </section>
 
   <section id="education">
@@ -398,6 +413,70 @@ footer h2::after { display: none; }
   // preview another highlight colour: ?hot=f2b544
   const hot = new URLSearchParams(location.search).get('hot');
   if (hot && /^[0-9a-f]{6}$/i.test(hot)) document.documentElement.style.setProperty('--hot', '#' + hot);
+
+  // preview a whole theme: ?theme=chrome|graphite|obsidian|cream
+  const themes = {
+    chrome:   { v: { '--bg': '#0b0b0c', '--surface': '#151517', '--ink': '#f4f4f5', '--muted': '#9b9ca1', '--line': '#2a2a2e', '--accent': '#d6d7db', '--accent-2': '#c9cace', '--glow': 'rgba(214,215,219,.07)', '--serif': '"Segoe UI Variable Display", "Segoe UI", Arial, sans-serif' }, hot: '#ff7f5c', bg: 'radial-gradient(1200px 600px at 80% -10%, #2a2a2e 0%, #0b0b0c 60%)' },
+    graphite: { v: { '--bg': '#0e100f', '--surface': '#171a18', '--ink': '#eef1ec', '--muted': '#9aa39b', '--line': '#262b27', '--accent': '#b8c4b5', '--accent-2': '#d4f25c', '--glow': 'rgba(212,242,92,.06)', '--serif': '"Segoe UI Variable Display", "Segoe UI", Arial, sans-serif' }, hot: '#d4f25c', bg: 'radial-gradient(1100px 560px at 85% -10%, #1f261c 0%, #0e100f 60%)' },
+    obsidian: { v: { '--bg': '#120d14', '--surface': '#1b1420', '--ink': '#f3eef5', '--muted': '#a99fae', '--line': '#2e2433', '--accent': '#d9c6e0', '--accent-2': '#ff6f91', '--glow': 'rgba(255,111,145,.07)' }, hot: '#ff6f91', bg: 'radial-gradient(1100px 560px at 85% -10%, #2a1a2c 0%, #120d14 60%)' },
+    cream:    { v: { '--bg': '#f3efe4', '--surface': '#ebe5d6', '--ink': '#1c2820', '--muted': '#55625a', '--line': '#d5cdb9', '--accent': '#2f4a37', '--accent-2': '#2f4a37', '--glow': 'rgba(47,74,55,.06)' }, hot: '#4f7a1f', bg: '#f3efe4', scheme: 'light', onHot: '#f3efe4' },
+    // palettes from the 2027 colour study (Paletas de color 2027)
+    agua:     { v: { '--bg': '#f4f1ea', '--surface': '#e3f4f2', '--ink': '#0e3b43', '--muted': '#4d6b6f', '--line': '#cfe3e0', '--accent': '#177a72', '--accent-2': '#177a72', '--glow': 'rgba(43,179,168,.10)' }, hot: '#ff6b4a', bg: 'radial-gradient(1100px 560px at 85% -10%, #d7f1ee 0%, #f4f1ea 60%)', scheme: 'light', onHot: '#0e3b43' },
+    neutro:   { v: { '--bg': '#fafaf8', '--surface': '#efefec', '--ink': '#141414', '--muted': '#5c5c5c', '--line': '#dedcd6', '--accent': '#00796f', '--accent-2': '#00796f', '--glow': 'rgba(0,179,164,.07)', '--serif': '"Segoe UI Variable Display", "Segoe UI", Arial, sans-serif' }, hot: '#00b3a4', bg: '#fafaf8', scheme: 'light', onHot: '#0b1b1a' },
+    stripe:   { v: { '--bg': '#ffffff', '--surface': '#f6f9fc', '--ink': '#0a2540', '--muted': '#425466', '--line': '#e3e8ee', '--accent': '#635bff', '--accent-2': '#635bff', '--glow': 'rgba(99,91,255,.07)', '--serif': '"Segoe UI Variable Display", "Segoe UI", Arial, sans-serif' }, hot: '#635bff', bg: 'radial-gradient(1100px 560px at 85% -10%, #e6f9ff 0%, #ffffff 60%)', scheme: 'light', onHot: '#ffffff' },
+    linear:   { v: { '--bg': '#08090a', '--surface': '#111214', '--ink': '#f7f8f8', '--muted': '#b4b9c2', '--line': '#2a2d33', '--accent': '#aab0ff', '--accent-2': '#aab0ff', '--glow': 'rgba(94,106,210,.10)', '--serif': '"Segoe UI Variable Display", "Segoe UI", Arial, sans-serif' }, hot: '#5e6ad2', bg: 'radial-gradient(1100px 560px at 85% -10%, #1a1c2e 0%, #08090a 60%)', onHot: '#ffffff' },
+    airbnb:   { v: { '--bg': '#ffffff', '--surface': '#f7f7f7', '--ink': '#222222', '--muted': '#6a6a6a', '--line': '#ebebeb', '--accent': '#d70466', '--accent-2': '#d70466', '--glow': 'rgba(255,56,92,.06)', '--serif': '"Segoe UI Variable Display", "Segoe UI", Arial, sans-serif' }, hot: '#ff385c', bg: '#ffffff', scheme: 'light', onHot: '#ffffff' },
+    graphiteLight: { v: { '--bg': '#f6f7f3', '--surface': '#ebeee6', '--ink': '#10140f', '--muted': '#4a5347', '--line': '#d7ddd0', '--accent': '#3d6a0a', '--accent-2': '#78ad10', '--glow': 'rgba(120,173,16,.09)', '--serif': '"Segoe UI Variable Display", "Segoe UI", Arial, sans-serif' }, hot: '#78ad10', bg: 'radial-gradient(1100px 560px at 85% -10%, #e4f3c4 0%, #f6f7f3 60%)', scheme: 'light', onHot: '#10140f' },
+    spotify:  { v: { '--bg': '#121212', '--surface': '#1f1f1f', '--ink': '#ffffff', '--muted': '#b3b3b3', '--line': '#2a2a2a', '--accent': '#1ed760', '--accent-2': '#1ed760', '--glow': 'rgba(29,185,84,.08)', '--serif': '"Segoe UI Variable Display", "Segoe UI", Arial, sans-serif' }, hot: '#1db954', bg: 'radial-gradient(1100px 560px at 85% -10%, #1f3a29 0%, #121212 60%)', onHot: '#000000' },
+  };
+  // automatic pairs: light or dark following the visitor's system setting (?mode=light|dark forces one)
+  const pairs = { 'auto-graphite': ['graphiteLight', 'graphite'], 'auto-stripe': ['stripe', 'linear'] };
+  const qs = new URLSearchParams(location.search), pick = qs.get('theme') || 'auto-stripe', mode = qs.get('mode');
+  const dark = mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  if (pairs[pick] && !mode) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => location.reload());
+  const th = themes[pairs[pick] ? pairs[pick][dark ? 1 : 0] : pick];
+  if (th) {
+    for (const k in th.v) document.documentElement.style.setProperty(k, th.v[k]);
+    if (!hot) document.documentElement.style.setProperty('--hot', th.hot);
+    document.body.style.background = th.bg;
+    if (th.scheme) document.documentElement.style.colorScheme = th.scheme;
+    if (th.onHot) document.documentElement.style.setProperty('--on-hot', th.onHot);
+  }
+
+  // theme picker, only while previewing (?theme=...)
+  const curTheme = new URLSearchParams(location.search).get("theme");
+  if (curTheme !== null) {
+    const bar = document.createElement('nav');
+    bar.className = 'theme-bar';
+    bar.setAttribute('aria-label', 'Theme preview');
+    const keep = qs.get('logos') ? '&logos=' + qs.get('logos') : '';
+    const names = ['auto-graphite', 'auto-stripe', 'graphite', 'chrome', 'neutro', 'stripe', 'linear', 'airbnb', 'spotify', 'obsidian', 'original'];
+    bar.innerHTML = names.map(k =>
+      `<a href="?theme=${k}${keep}"${k === curTheme || (k === "original" && !themes[curTheme] && !pairs[curTheme]) ? ' aria-current="true"' : ''}>${k}</a>`).join('')
+      + (pairs[curTheme] ? ` <a href="?theme=${curTheme}&mode=light${keep}"${mode === 'light' ? ' aria-current="true"' : ''}>☀ claro</a><a href="?theme=${curTheme}&mode=dark${keep}"${mode === 'dark' ? ' aria-current="true"' : ''}>☾ oscuro</a>` : '')
+      + ` <a href="?theme=${curTheme}${mode ? '&mode=' + mode : ''}${qs.get('logos') === 'color' ? '' : '&logos=color'}">${qs.get('logos') === 'color' ? 'logos 1 color' : 'logos en color'}</a>`;
+    document.body.appendChild(bar);
+  }
+
+  // recognisable logos (Simple Icons, CC0) next to tools and links
+  const icons = { 'Python': 'python', 'GitHub Actions': 'githubactions', 'Claude': 'claude', 'MCP': 'modelcontextprotocol', 'Odoo API': 'odoo',
+    'Supabase Auth': 'supabase', 'n8n': 'n8n', 'Docker': 'docker', 'Caddy': 'caddy', 'GitHub ↗': 'github' };
+  // pinned versions: openai and slack left Simple Icons after 13.x; claude and MCP arrived later
+  const brand = { n8n: '#EA4B71', make: '#6D00CC', zapier: '#FF4F00', openai: '#10A37F', python: '#3776AB', odoo: '#714B67', hubspot: '#FF7A59',
+    slack: '#E01E5A', googlesheets: '#34A853', looker: '#4285F4', supabase: '#3FCF8E', postgresql: '#4169E1', claude: '#D97757', anthropic: '#D97757',
+    docker: '#2496ED', githubactions: '#2088FF', caddy: '#1F88C0' };
+  const colour = new URLSearchParams(location.search).get('logos') !== 'mono';
+  // official full-colour logos, self-hosted in logos/ (single-colour brands keep the mask + brand colour)
+  const files = { n8n: 'n8n.svg', make: 'make.png', anthropic: 'claude.svg', claude: 'claude-code.svg', python: 'python.svg', playwright: 'playwright.svg',
+    odoo: 'odoo.svg', slack: 'slack.svg', googlesheets: 'google-sheets.svg', looker: 'looker-studio.svg', supabase: 'supabase.svg',
+    postgresql: 'postgresql.svg', docker: 'docker.svg', githubactions: 'github-actions.svg' };
+  const icon = slug => colour && files[slug] ? `<img class="lg${slug === 'odoo' ? ' wide' : ''}" src="logos/${files[slug]}" alt="" aria-hidden="true">` : colour && brand[slug] ? `<i class="lg" aria-hidden="true" style="background:${brand[slug]};--u:url(https://cdn.jsdelivr.net/npm/simple-icons@${['openai', 'slack'].includes(slug) ? '13.0.0' : '16.41.0'}/icons/${slug}.svg)"></i>` : iconMono(slug);
+  const iconMono = slug => `<i class="lg" aria-hidden="true" style="--u:url(https://cdn.jsdelivr.net/npm/simple-icons@${['openai', 'slack'].includes(slug) ? '13.0.0' : '16.41.0'}/icons/${slug}.svg)"></i>`;
+  document.querySelectorAll('.chip, .btn').forEach(el => {
+    const t = el.textContent.trim();
+    if (icons[t]) el.insertAdjacentHTML('afterbegin', icon(icons[t]));
+    else if (/LinkedIn|Get in touch/.test(t)) el.insertAdjacentHTML('afterbegin', '<b class="li" aria-hidden="true">in</b>');
+  });
 
   // rotating headline
   const phrases = ['run in production', 'fail safely', 'leave evidence', 'ask a human'];
@@ -458,14 +537,42 @@ footer h2::after { display: none; }
   }
 
   // stack marquee (list duplicated so the loop is seamless)
-  const s1 = ['n8n', 'Make', 'Zapier', 'Claude API', 'OpenAI API', 'MCP', 'Python', 'Playwright', 'REST APIs', 'Webhooks'];
-  const s2 = ['Odoo', 'HubSpot', 'Slack', 'Google Sheets', 'Looker Studio', 'Supabase', 'PostgreSQL', 'Claude Code', 'Docker', 'GitHub Actions'];
+  // [name, Simple Icons slug or a short glyph when the brand has no icon]
+  const s1 = [['n8n', 'n8n'], ['Make', 'make'], ['Zapier', 'zapier'], ['Claude', 'anthropic'], ['OpenAI', 'openai'], ['MCP', 'modelcontextprotocol'], ['Python', 'python'], ['Playwright', 'playwright']];
+  const s2 = [['Odoo', 'odoo'], ['HubSpot', 'hubspot'], ['Slack', 'slack'], ['Google Sheets', 'googlesheets'], ['Looker Studio', 'looker'], ['Supabase', 'supabase'], ['Docker', 'docker'], ['GitHub', 'github']];
+  // what I built with each tool, shown on hover, focus or tap
+  const did = {
+    'n8n': '5 scheduled workflows run customer onboarding unattended (−92% human time), plus the n8n + Claude workflow that replaced a weekly spreadsheet.',
+    'Make': 'Customer notifications and internal alerts between the ERP and other tools, through APIs and webhooks.',
+    'Zapier': 'Used in Master\'s coursework; my production work runs on n8n and Make.',
+    'Claude': 'Claude API inside n8n writes task summaries (4.1/5 in a blind test, ≈$0.30/month); Claude Code is how I build; MCP lets it operate our tools.',
+    'OpenAI': 'LLM steps in the ARGUS and Master\'s n8n workflows.',
+    'MCP': 'My own MCP servers let Claude work on the ERP, Make, n8n, Google Sheets and a label printer: dry run, one-time key, audit log, masked personal data.',
+    'Python': 'The original onboarding robot and the MCP servers, with tests.',
+    'Playwright': 'A robot that works a portal with no API: reads a chart pixel by pixel and keeps a screenshot of every decision (public repo).',
+    'Odoo': 'Our ERP every day: Project Manager of the Odoo 18 re-implementation, native dashboards, stock moved from spreadsheets (97% match).',
+    'HubSpot': 'Our sales team\'s CRM; I work in it as a user.',
+    'Slack': 'Where the team works day to day.',
+    'Google Sheets': 'Data syncs, and an MCP connector so Claude can read and update sheets safely.',
+    'Looker Studio': 'Built management reporting from scratch (Odoo → Make → Excel → Looker), later replaced by native Odoo dashboards.',
+    'Supabase': 'ARGUS backend: auth, Postgres and per-user data isolation.',
+    'Docker': 'ARGUS self-hosted: n8n and the web stack in containers on a Hetzner server.',
+    'GitHub': 'Version control and CI with GitHub Actions on my public repos.',
+  };
   const fill = (id, arr) => {
     const t = document.getElementById(id);
-    t.innerHTML = [...arr, ...arr, ...arr, ...arr].map((s, i) =>
-      `<span class="pill"${i >= arr.length * 2 ? ' aria-hidden="true"' : ''}>${s}</span>`).join('');
+    t.innerHTML = [...arr, ...arr, ...arr, ...arr].map(([n, g], i) =>
+      `<span class="pill" data-k="${n}" tabindex="${i < arr.length ? 0 : -1}"${i >= arr.length * 2 ? ' aria-hidden="true"' : ''}>${g[0] === '=' ? `<b class="gl" aria-hidden="true">${g.slice(1)}</b>` : icon(g)}${n}</span>`).join('');
   };
   fill('t1', s1); fill('t2', s2);
+  const sd = document.getElementById('sd'), mq = document.querySelector('.marquee');
+  const show = el => {
+    const pill = el && el.closest && el.closest('.pill'); if (!pill || !did[pill.dataset.k]) return;
+    mq.querySelectorAll('.pill.on').forEach(x => x.classList.remove('on'));
+    mq.querySelectorAll(`.pill[data-k="${pill.dataset.k}"]`).forEach(x => x.classList.add('on'));
+    sd.innerHTML = `<b>${pill.dataset.k}</b> · ${did[pill.dataset.k]}`;
+  };
+  ['pointerover', 'click', 'focusin'].forEach(ev => mq.addEventListener(ev, e => show(e.target)));
 
   // flow diagram: a dot travels the pipeline, lighting nodes as it passes
   const svgs = [...document.querySelectorAll('.flow svg')];

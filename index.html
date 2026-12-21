@@ -15,6 +15,7 @@
   --line: #34433a;
   --accent: #b0cba0;
   --accent-2: #b0cba0;
+  --hot: #ff7f5c; /* complementary coral: the 10% that points at what matters */
   --glow: rgba(176, 203, 160, .09);
   --serif: Georgia, "Times New Roman", serif;
   color-scheme: dark;
@@ -96,10 +97,10 @@ main, header, footer { position: relative; z-index: 1; }
 h1 {
   font: 400 clamp(40px, 8vw, 64px)/1.1 var(--serif); margin: 0 0 16px; letter-spacing: -1px;
 }
-.role-rotator { display: inline-block; color: var(--accent); font-style: italic; min-height: 1.2em; }
-.role-rotator .caret { display: inline-block; width: 2px; height: .9em; background: var(--accent); margin-left: 3px; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+.role-rotator { display: inline-block; white-space: nowrap; color: var(--hot); font-style: italic; min-height: 1.2em; }
+.role-rotator .caret { display: inline-block; width: 2px; height: .9em; background: var(--hot); margin-left: 3px; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-.rule { width: 72px; height: 3px; background: var(--accent); margin: 0 0 22px; transform-origin: left; }
+.rule { width: 72px; height: 3px; background: var(--hot); margin: 0 0 22px; transform-origin: left; }
 .lead { font-style: italic; font-size: clamp(17px, 2.4vw, 19px); color: var(--muted); max-width: 600px; margin: 0 0 28px; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn {
@@ -108,7 +109,7 @@ h1 {
   transition: transform .2s, background .2s, color .2s;
 }
 .btn:hover { transform: translateY(-2px); }
-.btn.primary { background: var(--accent); color: var(--bg); font-weight: 600; }
+.btn.primary { background: var(--hot); color: #1c2820; font-weight: 600; }
 .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
 .btn.ghost:hover { border-color: var(--accent); }
 .loc { margin-top: 18px; font-size: 14px; color: var(--muted); }
@@ -122,7 +123,7 @@ h1 {
 .flow .node .sub { fill: var(--muted); font-size: 10.5px; font-weight: 400; }
 .flow .wire { stroke: var(--line); stroke-width: 1.5; fill: none; }
 .flow .wire.human { stroke-dasharray: 4 4; }
-.flow .pulse { fill: var(--accent-2); }
+.flow .pulse { fill: var(--hot); }
 .flow-v { display: none !important; max-width: 320px; margin: 0 auto; }
 .flow-cap { font-size: 13px; color: var(--muted); text-align: center; margin: 6px 0 0; }
 
@@ -149,7 +150,7 @@ p { margin: 0 0 14px; }
 }
 .card:hover { border-color: var(--accent-2); box-shadow: 0 12px 30px -18px var(--accent); }
 .tag { font-size: 14px; font-style: italic; color: var(--accent); }
-.big { font: 400 46px/1 var(--serif); color: var(--accent); margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
+.big { font: 400 46px/1 var(--serif); color: var(--hot); margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
 .card p { font-size: 14.5px; color: var(--muted); margin: 0; }
 .card h3 { font: 600 17px var(--serif); margin: 8px 0 6px; }
 
@@ -194,7 +195,7 @@ p { margin: 0 0 14px; }
 footer { padding: 96px 0 48px; text-align: center; }
 footer h2 { justify-content: center; }
 footer h2::after { display: none; }
-.big-cta em { color: var(--accent); }
+.big-cta em { color: var(--hot); }
 .big-cta { font: 400 clamp(30px, 6vw, 44px)/1.2 var(--serif); margin: 0 0 24px; }
 .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 .small { margin-top: 40px; font-size: 13px; color: var(--muted); }
@@ -243,7 +244,7 @@ footer h2::after { display: none; }
       <div class="avatar"><img src="photo.jpg" alt="Daniel Moreno" width="112" height="112"></div>
       <p class="hello">Hi, I'm Daniel 👋</p>
     </div>
-    <h1 class="reveal">I build automations<br>that <span class="role-rotator"><span id="rot">hold up in production</span><span class="caret"></span></span></h1>
+    <h1 class="reveal">I build automations<br>that <span class="role-rotator"><span id="rot">run in production</span><span class="caret"></span></span></h1>
     <div class="rule reveal"></div>
     <p class="lead reveal">I build the operating layer of operations teams: automations, LLM workflows and MCP integrations that run in production, designed to fail safely, leave evidence of every decision and hand the judgment calls to a person. I measure them in hours returned and errors avoided.</p>
     <div class="cta reveal">
@@ -395,8 +396,15 @@ footer h2::after { display: none; }
   });
 
   // rotating headline
-  const phrases = ['hold up in production', 'fail safely', 'leave evidence', 'know when to ask a human'];
+  const phrases = ['run in production', 'fail safely', 'leave evidence', 'ask a human'];
   const rot = document.getElementById('rot');
+  const h1 = rot.closest('h1');
+  const fitHeadline = () => {
+    const keep = rot.textContent; h1.style.minHeight = '';
+    let max = 0; for (const ph of phrases) { rot.textContent = ph; max = Math.max(max, h1.offsetHeight); }
+    rot.textContent = keep; h1.style.minHeight = max + 'px';
+  };
+  fitHeadline(); addEventListener('resize', fitHeadline);
   if (!reduce) {
     let i = 0;
     const type = async (txt) => {
